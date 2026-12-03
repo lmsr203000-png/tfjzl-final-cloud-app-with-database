@@ -1,29 +1,3 @@
-import sys
-from django.utils.timezone import now
-try:
-    from django.db import models
-except Exception:
-    print("There was an error loading django modules. Do you have django installed?")
-    sys.exit()
-
-from django.conf import settings
-import uuid
-
-
-# Instructor model
-class Instructor(models.Model):
-    user = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-    )
-    full_time = models.BooleanField(default=True)
-    total_learners = models.IntegerField()
-
-    def __str__(self):
-        return self.user.username
-
-
-# Learner model
 class Learner(models.Model):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -47,9 +21,12 @@ class Learner(models.Model):
     )
     social_link = models.URLField(max_length=200)
 
+
     def __str__(self):
         return self.user.username + "," + \
                self.occupation
+
+
 
 
 # Course model
@@ -63,9 +40,12 @@ class Course(models.Model):
     total_enrollment = models.IntegerField(default=0)
     is_enrolled = False
 
+
     def __str__(self):
         return "Name: " + self.name + "," + \
                "Description: " + self.description
+
+
 
 
 # Lesson model
@@ -74,6 +54,8 @@ class Lesson(models.Model):
     order = models.IntegerField(default=0)
     course = models.ForeignKey(Course, on_delete=models.CASCADE)
     content = models.TextField()
+
+
 
 
 # Enrollment model
@@ -95,9 +77,36 @@ class Enrollment(models.Model):
     rating = models.FloatField(default=5.0)
 
 
+
+
 # One enrollment could have multiple submission
 # One submission could have multiple choices
 # One choice could belong to multiple submissions
 #class Submission(models.Model):
 #    enrollment = models.ForeignKey(Enrollment, on_delete=models.CASCADE)
 #    choices = models.ManyToManyField(Choice)
+
+
+
+
+class Question(models.Model):
+    course = models.ForeignKey(Course, on_delete=models.CASCADE)
+    content = models.CharField(max_length=200)
+    grade = models.PositiveIntegerField(default=50)
+    def __str__(self):
+        return self.content
+    def is_get_score(self, selected_ids):
+        correct_ids = set(self.choice_set.filter(is_correct=True).values_list('id', flat=True))
+        own_ids = set(self.choice_set.values_list('id', flat=True))
+        return bool(correct_ids) and correct_ids == set(selected_ids).intersection(own_ids)
+
+class Choice(models.Model):
+    question = models.ForeignKey(Question, on_delete=models.CASCADE)
+    content = models.CharField(max_length=200)
+    is_correct = models.BooleanField(default=False)
+    def __str__(self):
+        return self.content
+
+class Submission(models.Model):
+    enrollment = models.ForeignKey(Enrollment, on_delete=models.CASCADE)
+    choices = models.ManyToManyField(Choice, blank=True)
