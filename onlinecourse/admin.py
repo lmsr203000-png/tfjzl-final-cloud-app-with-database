@@ -23,7 +23,7 @@ class CourseAdmin(admin.ModelAdmin):
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
     inlines = [ChoiceInline]
-    list_display = ('content', 'course', 'grade')
+    list_display = ('question_text', 'course', 'grade')
 
 @admin.register(Lesson)
 class LessonAdmin(admin.ModelAdmin):
