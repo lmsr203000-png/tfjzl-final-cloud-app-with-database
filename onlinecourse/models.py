@@ -58,7 +58,10 @@ class Enrollment(models.Model):
 
 class Question(models.Model):
     course = models.ForeignKey(Course, on_delete=models.CASCADE)
-    content = models.CharField(max_length=200)
+    question_text = models.CharField(max_length=200, db_column="content")
+    @property
+    def content(self):
+        return self.question_text
     grade = models.PositiveIntegerField(default=50)
     def __str__(self):
         return self.content
@@ -69,7 +72,10 @@ class Question(models.Model):
 
 class Choice(models.Model):
     question = models.ForeignKey(Question, on_delete=models.CASCADE)
-    content = models.CharField(max_length=200)
+    choice_text = models.CharField(max_length=200, db_column="content")
+    @property
+    def content(self):
+        return self.choice_text
     is_correct = models.BooleanField(default=False)
     def __str__(self):
         return self.content
@@ -77,3 +83,5 @@ class Choice(models.Model):
 class Submission(models.Model):
     enrollment = models.ForeignKey(Enrollment, on_delete=models.CASCADE)
     choices = models.ManyToManyField(Choice, blank=True)
+    def __str__(self):
+        return f"Submission {self.pk} for {self.enrollment}"
