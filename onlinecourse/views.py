@@ -98,4 +98,4 @@ def show_exam_result(request, course_id, submission_id):
     total_possible = sum(question.grade for question in questions)
     score = sum(question.grade for question in questions if question.is_get_score(selected_ids))
     grade = round(100 * score / total_possible, 2) if total_possible else 0
-    return render(request, 'onlinecourse/exam_result_bootstrap.html', {'course': course, 'submission': submission, 'choices': choices, 'grade': grade, 'score': score, 'total_possible': total_possible})
+    return render(request, 'onlinecourse/exam_result_bootstrap.html', {'course': course, 'submission': submission, 'choices': choices, 'grade': grade, 'score': score, 'total_possible': total_possible, 'selected_ids': selected_ids})
